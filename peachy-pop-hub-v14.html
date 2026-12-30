@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peachy Pop — Order &amp; Inventory Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fff7f5;
+      color: #2b211f;
+    }
+    .peach-gradient {
+      background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 55%, #ff99ac 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="peach-gradient text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center text-2xl shadow-sm">🍑</div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Peachy Pop</h1>
+          <p class="text-xs sm:text-sm text-white/90 font-medium">Order, Wholesale Stock &amp; Inventory Hub</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="openSheetModalBtn"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/95 text-stone-800 font-semibold text-xs sm:text-sm shadow-sm hover:bg-white transition cursor-pointer">
+          <span id="sheetStatusDot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+          <span id="sheetStatusLabel">Connect Sheet</span>
+        </button>
+        <a href="https://wa.me/c/919370236177" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-rose-600 font-semibold text-xs sm:text-sm shadow-sm hover:bg-rose-50 transition">
+          <span>WhatsApp Catalog</span>
+        </a>
+        <a href="https://www.instagram.com/peachypop_lifestyle" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/30 hover:bg-white/30 transition">
+          <span>@peachypop_lifestyle</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-emerald-600 transition-all"></div>
+
+    <!-- Edit Image Modal -->
+    <div id="editImageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl shadow-xl border border-rose-100 w-full max-w-md p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-stone-800">Update Product Image</h3>
+          <button type="button" id="closeImageModalBtn" class="text-stone-400 hover:text-stone-700 text-xl font-bold leading-none cursor-pointer">&times;</button>
+        </div>
+        <p id="editImageProductName" class="text-xs font-semibold text-rose-500"></p>
+        <div id="editImageGallery" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 bg-rose-50/60 rounded-xl border border-rose-100"></div>
+        <form id="editImageForm" class="space-y-3">
+          <input type="hidden" id="editImageProductId" />
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Option 1: Add Image Link (URL)</label>
+            <div class="flex gap-2">
+              <input id="editImageUrlInput" type="url" placeholder="https://example.com/product.jpg"
+                     class="flex-1 px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+              <button type="button" id="addImageUrlBtn"
+                      class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 transition cursor-pointer">
+                Add
+              </button>
+            </div>
+          </div>
+          <div class="text-center text-[11px] font-semibold text-stone-400 uppercase tracking-wider">OR</div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Option 2: Upload Images from Device (Multiple Allowed)</label>
+            <input id="editImageFileInput" type="file" accept="image/*" multiple
+                   class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" id="cancelImageModalBtn"
+                    class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-semibold text-sm hover:bg-stone-200 transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit"
+                    class="flex-1 py-2.5 rounded-xl peach-gradient text-white font-bold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+              Save Gallery
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Google Sheet Sync Settings Modal -->
+    <div id="sheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl shadow-xl border border-rose-100 w-full max-w-lg p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-stone-800">Google Sheets Live Sync</h3>
+            <p id="sheetConnectionSummary" class="text-xs text-stone-500 mt-0.5">Not connected yet — saving locally only.</p>
+          </div>
+          <button type="button" id="closeSheetModalBtn" class="text-stone-400 hover:text-stone-700 text-xl font-bold leading-none cursor-pointer">&times;</button>
+        </div>
+
+        <div class="bg-rose-50/70 rounded-xl p-3 text-xs text-stone-700 space-y-1 border border-rose-100">
+          <p class="font-semibold text-rose-700">Quick One-Time Setup:</p>
+          <p>1. Open your Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>.</p>
+          <p>2. Paste the <code class="bg-white px-1 rounded">Code.gs</code> script and click <strong>Save</strong>.</p>
+          <p>3. Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</p>
+          <p>4. Paste the generated <strong>/exec</strong> Web App URL below.</p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="sheetUrlInput" class="block text-xs font-semibold text-stone-700">Apps Script Web App URL</label>
+          <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                 class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <p class="text-[11px] text-stone-500">Keep this URL private — anyone with it can update your connected sheet.</p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-stone-700 select-none cursor-pointer">
+          <input id="autoPullToggle" type="checkbox" class="rounded border-rose-300 text-rose-600 focus:ring-rose-400" />
+          <span>Automatically pull latest products &amp; sales from Sheet on startup</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" id="saveSheetUrlBtn"
+                  class="py-2.5 px-3 rounded-xl peach-gradient text-white font-bold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+            Save &amp; Test Connection
+          </button>
+          <button type="button" id="pullSheetBtn"
+                  class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm shadow-sm hover:bg-emerald-700 transition cursor-pointer">
+            Pull Products &amp; Sales from Sheet
+          </button>
+          <button type="button" id="pushSheetBtn"
+                  class="py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-xs hover:bg-indigo-100 transition cursor-pointer">
+            Push Local Products to Sheet
+          </button>
+          <button type="button" id="disconnectSheetBtn"
+                  class="py-2.5 px-3 rounded-xl bg-stone-100 text-stone-700 font-semibold text-xs hover:bg-stone-200 transition cursor-pointer">
+            Disconnect
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Product Details Modal -->
+    <div id="editProductModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl shadow-xl border border-rose-100 w-full max-w-md p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-stone-800">Edit Product &amp; Pricing</h3>
+          <button type="button" id="closeProductModalBtn" class="text-stone-400 hover:text-stone-700 text-xl font-bold leading-none cursor-pointer">&times;</button>
+        </div>
+        <p id="editProductSkuLabel" class="text-xs font-semibold text-rose-500 uppercase tracking-wider"></p>
+        <form id="editProductForm" class="space-y-3">
+          <input type="hidden" id="editProductId" />
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Product Name</label>
+            <input id="editProductName" type="text" required
+                   class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Category</label>
+            <input id="editProductCategory" type="text" placeholder="e.g., Claw Clips"
+                   class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Wholesale Cost (&#8377;)</label>
+              <input id="editProductCost" type="number" min="0" step="any" required
+                     class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Selling Price (&#8377;)</label>
+              <input id="editProductPrice" type="number" min="0" step="any" required
+                     class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" id="cancelProductModalBtn"
+                    class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-semibold text-sm hover:bg-stone-200 transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit"
+                    class="flex-1 py-2.5 rounded-xl peach-gradient text-white font-bold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+              Save &amp; Sync
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-card rounded-2xl p-4 shadow-sm border border-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wider text-rose-500">Total Units in Stock</p>
+        <p id="kpiStock" class="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-800">0</p>
+        <p class="text-xs text-stone-500 mt-1">Across all active SKUs</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 shadow-sm border border-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Low Stock Alerts</p>
+        <p id="kpiLowStock" class="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-600">0</p>
+        <p class="text-xs text-stone-500 mt-1">Items with &le; 5 units</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 shadow-sm border border-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Total Sales Revenue</p>
+        <p id="kpiRevenue" class="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-600">&#8377;0</p>
+        <p class="text-xs text-stone-500 mt-1">Logged orders</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 shadow-sm border border-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Estimated Profit</p>
+        <p id="kpiProfit" class="mt-1 text-2xl sm:text-3xl font-extrabold text-indigo-600">&#8377;0</p>
+        <p class="text-xs text-stone-500 mt-1">Selling minus wholesale cost</p>
+      </div>
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="flex flex-wrap gap-2 border-b border-rose-200 pb-2">
+      <button type="button" data-tab="inventory" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition cursor-pointer">
+        Inventory &amp; Stock
+      </button>
+      <button type="button" data-tab="sales" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-stone-700 hover:bg-rose-50 border border-rose-100 transition cursor-pointer">
+        Log Sale / Order
+      </button>
+      <button type="button" data-tab="add" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-stone-700 hover:bg-rose-50 border border-rose-100 transition cursor-pointer">
+        + Add Product
+      </button>
+      <button type="button" data-tab="history" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-stone-700 hover:bg-rose-50 border border-rose-100 transition cursor-pointer">
+        Sales History
+      </button>
+    </div>
+
+    <!-- TAB 1: INVENTORY & WHOLESALE STOCK -->
+    <section id="tab-inventory" class="tab-panel space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-stone-800">Active Products &amp; Wholesale Stock</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Search product or SKU..."
+                 class="w-full sm:w-64 px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <button type="button" id="resetDemoBtn"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-white border border-stone-200 hover:bg-stone-50 transition cursor-pointer">
+            Reset Sample Data
+          </button>
+        </div>
+      </div>
+      <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: LOG SALE / ORDER -->
+    <section id="tab-sales" class="tab-panel hidden">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm border border-rose-100 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-stone-800">Log a Multi-Product Sale / Order</h2>
+            <p class="text-xs text-stone-500">Tap product photos to select multiple items at once, adjust quantities or prices, and log the entire order together.</p>
+          </div>
+          <span id="saleSelectedSummary" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">0 items selected • &#8377;0</span>
+        </div>
+        <form id="saleForm" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Customer Name</label>
+              <input id="saleCustomer" type="text" required placeholder="e.g., Ananya Sharma"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Order Channel</label>
+              <select id="saleChannel" class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                <option value="WhatsApp Catalog">WhatsApp Catalog</option>
+                <option value="Instagram DM">Instagram DM</option>
+                <option value="Pop-up / Direct">Pop-up / Direct</option>
+                <option value="Wholesale Order">Wholesale Order</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-stone-700">Select Products Visually</label>
+              <input id="saleProductSearch" type="text" placeholder="Filter by photo/name/SKU..."
+                     class="w-56 px-3 py-1.5 rounded-lg border border-rose-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div id="saleProductPicker" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[28rem] overflow-y-auto p-1"></div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl peach-gradient text-white font-bold text-sm shadow-md hover:opacity-95 transition cursor-pointer">
+            Save Multi-Item Order &amp; Update Stock
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADD PRODUCT -->
+    <section id="tab-add" class="tab-panel hidden">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm border border-rose-100 max-w-2xl mx-auto">
+        <h2 class="text-lg font-bold text-stone-800 mb-1">Add New Product</h2>
+        <p class="text-xs text-stone-500 mb-5">Optionally paste a direct image URL below. If left blank, a clean Peachy Pop placeholder image is shown automatically.</p>
+        <form id="productForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Product Name</label>
+              <input id="prodName" type="text" required placeholder="e.g., Satin Scrunchie Set"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Auto SKU Code</label>
+              <input id="prodSku" type="text" readonly
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-100 bg-rose-50/70 text-stone-700 font-semibold text-sm cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Category</label>
+              <input id="prodCategory" type="text" placeholder="e.g., Scrunchies"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Wholesale Cost (&#8377;)</label>
+              <input id="prodCost" type="number" min="1" required placeholder="120"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Selling Price (&#8377;)</label>
+              <input id="prodPrice" type="number" min="1" required placeholder="299"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Opening Stock</label>
+              <input id="prodStock" type="number" min="0" required placeholder="20"
+                     class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            </div>
+          </div>
+          <div class="space-y-3 bg-rose-50/50 border border-rose-100 rounded-xl p-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Option 1: Add Image URL (Optional)</label>
+              <div class="flex gap-2">
+                <input id="prodImage" type="url" placeholder="https://example.com/product.jpg"
+                       class="flex-1 px-3 py-2.5 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+                <button type="button" id="addProdUrlBtn"
+                        class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 transition cursor-pointer">
+                  Add
+                </button>
+              </div>
+            </div>
+            <div class="text-center text-[11px] font-semibold text-stone-400 uppercase tracking-wider">OR</div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Option 2: Upload Images from Device (Multiple Allowed)</label>
+              <input id="prodImageFile" type="file" accept="image/*" multiple
+                     class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
+            </div>
+            <div id="prodImageGallery" class="grid grid-cols-3 gap-2 min-h-[7rem] p-2 rounded-xl bg-white border border-rose-100"></div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl peach-gradient text-white font-bold text-sm shadow-md hover:opacity-95 transition cursor-pointer">
+            Add Product to Inventory
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: SALES HISTORY -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="glass-card rounded-2xl shadow-sm border border-rose-100 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-rose-100 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-stone-800">Recent Sales &amp; Orders</h2>
+          <span id="ordersCountBadge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">0 Orders</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-rose-50/70 text-stone-600 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Date</th>
+                <th class="py-3 px-4 font-semibold">Customer</th>
+                <th class="py-3 px-4 font-semibold">Product</th>
+                <th class="py-3 px-4 font-semibold">Qty</th>
+                <th class="py-3 px-4 font-semibold">Revenue</th>
+                <th class="py-3 px-4 font-semibold">Profit</th>
+                <th class="py-3 px-4 font-semibold">Channel</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody" class="divide-y divide-rose-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-8 py-5 text-center text-xs text-stone-500 border-t border-rose-100 bg-white/60">
+    Peachy Pop — Order &amp; Inventory Hub &bull; <span id="footerSyncText">Data is saved locally in your browser (connect Google Sheet to sync live).</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        products: 'peachyPop_products_v2',
+        sales: 'peachyPop_sales_v2',
+        sheetUrl: 'peachyPop_sheetUrl_v2',
+        autoPull: 'peachyPop_autoPull_v2'
+      };
+
+      const AUTO_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw0Dp3wcfSwjDARf0ccV4hDTgYK94HqmMACPSU72wuCpVODWe0s3e7NJBWUMy2wj4LI/exec';
+      const AUTO_PULL_ON_STARTUP = true;
+
+      const FALLBACK_IMG = 'https://placehold.co/600x400/ffe4e6/be123c?text=Peachy+Pop';
+
+      const DEFAULT_PRODUCTS = [
+        { id: 'p1', sku: 'PP-CLW-01', name: 'Matte Pastel Claw Clip', category: 'Hair Clips', cost: 65, price: 199, stock: 18, image: 'https://placehold.co/600x400/fecdd3/9f1239?text=Claw+Clip' },
+        { id: 'p2', sku: 'PP-SCR-02', name: 'Silk Satin Scrunchie Trio', category: 'Scrunchies', cost: 80, price: 249, stock: 4, image: 'https://placehold.co/600x400/fde68a/92400e?text=Satin+Scrunchies' },
+        { id: 'p3', sku: 'PP-BOW-03', name: 'Coquette Velvet Hair Bow', category: 'Hair Bows', cost: 55, price: 179, stock: 25, image: 'https://placehold.co/600x400/fbcfe8/9d174d?text=Velvet+Bow' }
+      ];
+
+      let products = [];
+      let sales = [];
+      let sheetUrl = '';
+      let draftEditImages = [];
+      let draftNewProductImages = [];
+      let lastPullAt = 0;
+      const saleCart = new Map();
+
+      function escapeHtml(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function isHttpUrl(val) {
+        return /^https?:\/\/\S+$/i.test(String(val || '').trim());
+      }
+
+      function extractDriveFileId(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        let m = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (m) return m[1];
+        m = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m) return m[1];
+        m = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m) return m[1];
+        return '';
+      }
+
+      function normalizeDriveImageUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (s.startsWith('data:image/')) return s;
+        const fileId = extractDriveFileId(s);
+        if (fileId) {
+          return `https://lh3.googleusercontent.com/d/${fileId}=w1000`;
+        }
+        return isHttpUrl(s) ? s : '';
+      }
+
+      function getProductImages(p) {
+        const list = [];
+        if (Array.isArray(p.images)) {
+          p.images.forEach(img => {
+            const norm = normalizeDriveImageUrl(img);
+            if (norm && !list.includes(norm)) list.push(norm);
+          });
+        }
+        const primary = normalizeDriveImageUrl(p.image);
+        if (primary && !list.includes(primary)) list.unshift(primary);
+        return list.length ? list : [FALLBACK_IMG];
+      }
+
+      function computeNextSku() {
+        let maxNum = 0;
+        products.forEach(p => {
+          const m = String(p.sku || '').match(/(\d+)(?!.*\d)/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        });
+        return 'PP-' + String(maxNum + 1).padStart(3, '0');
+      }
+
+      function refreshAutoSkuField() {
+        const el = document.getElementById('prodSku');
+        if (el) el.value = computeNextSku();
+      }
+
+      function formatINR(num) {
+        return '₹' + Number(num || 0).toLocaleString('en-IN');
+      }
+
+      function showToast(message, isError = false) {
+        const banner = document.getElementById('toastBanner');
+        banner.textContent = message;
+        banner.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+        banner.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3000);
+      }
+
+      function buildSheetUrl(action) {
+        const sep = sheetUrl.includes('?') ? '&' : '?';
+        return `${sheetUrl}${sep}action=${encodeURIComponent(action)}&_ts=${Date.now()}`;
+      }
+
+      function loadState() {
+        try {
+          const p = localStorage.getItem(STORAGE_KEYS.products);
+          const s = localStorage.getItem(STORAGE_KEYS.sales);
+          const savedUrl = (localStorage.getItem(STORAGE_KEYS.sheetUrl) || '').trim();
+          sheetUrl = savedUrl || String(AUTO_SHEET_URL || '').trim();
+          if (!savedUrl && sheetUrl) {
+            try { localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl); } catch (_) {}
+          }
+          const savedAutoPull = localStorage.getItem(STORAGE_KEYS.autoPull);
+          if (savedAutoPull !== null) {
+            window.__autoPullOnStartup = savedAutoPull === 'true';
+          } else {
+            window.__autoPullOnStartup = Boolean(AUTO_PULL_ON_STARTUP);
+          }
+          products = p ? JSON.parse(p) : [...DEFAULT_PRODUCTS];
+          // When connected to a sheet, start empty until synced so stale demo sales never show
+          sales = s ? JSON.parse(s) : [];
+          if (!Array.isArray(products)) products = [...DEFAULT_PRODUCTS];
+          if (!Array.isArray(sales)) sales = [];
+        } catch (err) {
+          products = [...DEFAULT_PRODUCTS];
+          sales = [];
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+          localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
+        } catch (err) {
+          showToast('Could not save locally in this browser.', true);
+        }
+      }
+
+      function updateSheetStatusUI() {
+        const dot = document.getElementById('sheetStatusDot');
+        const label = document.getElementById('sheetStatusLabel');
+        const summary = document.getElementById('sheetConnectionSummary');
+        const footer = document.getElementById('footerSyncText');
+        if (sheetUrl) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          label.textContent = 'Sheet Connected';
+          summary.textContent = 'Connected — changes sync directly to your Google Sheet.';
+          footer.textContent = 'Connected to Google Sheets • Real-time sync enabled.';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
+          label.textContent = 'Connect Sheet';
+          summary.textContent = 'Not connected yet — saving locally only.';
+          footer.textContent = 'Data is saved locally in your browser (connect Google Sheet to sync live).';
+        }
+      }
+
+      async function syncToSheet(payload) {
+        if (!sheetUrl) return false;
+        try {
+          const res = await fetch(sheetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            body: JSON.stringify({ timestamp: new Date().toISOString(), ...payload })
+          });
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(rawText)) {
+              showToast('Apps Script blocked upload: set Web App access to "Anyone" & re-deploy.', true);
+            } else {
+              showToast('Apps Script returned non-JSON response. Check deployment.', true);
+            }
+            return false;
+          }
+          if (!data || !data.ok) {
+            showToast('Sheet sync warning: ' + (data && data.error ? data.error : 'Unknown error'), true);
+            return false;
+          }
+          return true;
+        } catch (err) {
+          showToast('Could not reach Google Sheet. Check URL & "Anyone" access.', true);
+          return false;
+        }
+      }
+
+      async function pullFromSheet(options = { silent: false }) {
+        if (!sheetUrl) {
+          if (!options.silent) showToast('Paste and save your Apps Script Web App URL first.', true);
+          return;
+        }
+        lastPullAt = Date.now();
+        try {
+          if (!options.silent) showToast('Pulling latest products & sales from Google Sheet...');
+          const res = await fetch(buildSheetUrl('getProducts'), {
+            method: 'GET',
+            cache: 'no-store',
+            redirect: 'follow'
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            if (!options.silent) showToast('Failed to pull from Sheet: ' + (data && data.error ? data.error : 'Unknown error'), true);
+            return;
+          }
+
+          let updatedProducts = false;
+          let updatedSales = false;
+
+          if (Array.isArray(data.products) && data.products.length > 0) {
+            const driveMap = new Map();
+            const rawDriveList = Array.isArray(data.driveImages) ? data.driveImages : (Array.isArray(data.images) ? data.images : []);
+            rawDriveList.forEach(entry => {
+              if (!entry) return;
+              const skuKey = String(entry.sku || entry.code || '').trim().toLowerCase();
+              const nameKey = String(entry.name || entry.title || '').trim().toLowerCase();
+              const urlVal = normalizeDriveImageUrl(entry.url || entry.imageUrl || entry.downloadUrl || (entry.fileId ? `https://drive.google.com/uc?export=view&id=${entry.fileId}` : ''));
+              if (urlVal) {
+                if (skuKey) driveMap.set('sku:' + skuKey, urlVal);
+                if (nameKey) driveMap.set('name:' + nameKey, urlVal);
+              }
+            });
+            if (data.driveImagesBySku && typeof data.driveImagesBySku === 'object') {
+              Object.entries(data.driveImagesBySku).forEach(([k, v]) => {
+                const urlVal = normalizeDriveImageUrl(v);
+                if (urlVal) driveMap.set('sku:' + String(k).trim().toLowerCase(), urlVal);
+              });
+            }
+
+            const existingBySku = new Map(products.map(p => [String(p.sku).toLowerCase(), p]));
+            products = data.products.map(sp => {
+              const skuKey = String(sp.sku || '').trim().toLowerCase();
+              const nameKey = String(sp.name || '').trim().toLowerCase();
+              const prev = existingBySku.get(skuKey);
+
+              const sheetImg = normalizeDriveImageUrl(sp.image || sp.imageUrl || sp.driveUrl || '');
+              const driveImg = driveMap.get('sku:' + skuKey) || driveMap.get('name:' + nameKey) || '';
+              const prevImg = prev && prev.image && !prev.image.includes('placehold.co') ? normalizeDriveImageUrl(prev.image) : '';
+
+              const sheetGallery = Array.isArray(sp.images) ? sp.images.map(normalizeDriveImageUrl).filter(Boolean) : [];
+              const prevGallery = prev && Array.isArray(prev.images) ? prev.images.map(normalizeDriveImageUrl).filter(Boolean) : [];
+              const mergedGallery = [];
+              [driveImg, sheetImg, ...sheetGallery, ...prevGallery, prevImg].forEach(u => {
+                if (u && !u.includes('placehold.co') && !mergedGallery.includes(u)) mergedGallery.push(u);
+              });
+              const finalGallery = mergedGallery.length ? mergedGallery : [FALLBACK_IMG];
+              return { ...sp, images: finalGallery, image: finalGallery[0] };
+            });
+            updatedProducts = true;
+          }
+
+          // Always replace local sales with the Sheet's sales array (including empty [])
+          if (Array.isArray(data.sales)) {
+            sales = data.sales.map((s, i) => ({
+              id: s.id || s.orderId || ('sheet_s_' + i),
+              date: s.date || s.timestamp || new Date().toLocaleDateString('en-IN'),
+              customer: s.customer || s.customerName || '',
+              sku: s.sku || '',
+              productName: s.productName || s.product || s.item || '',
+              qty: Number(s.qty ?? s.quantity ?? 0),
+              revenue: Number(s.revenue ?? s.total ?? s.amount ?? 0),
+              profit: Number(s.profit ?? 0),
+              channel: s.channel || s.source || ''
+            }));
+            updatedSales = true;
+          } else if (!options.silent) {
+            showToast('Sheet response did not include a "sales" array.', true);
+          }
+
+          if (updatedProducts || updatedSales) {
+            saveState();
+            renderAll();
+            if (!options.silent) {
+              showToast(`Synced ${products.length} products & ${sales.length} sales from "${data.sheetName || 'Sheet'}"!`);
+            }
+          } else if (!options.silent) {
+            showToast('No products found in Google Sheet yet.', true);
+          }
+        } catch (err) {
+          if (!options.silent) {
+            showToast('Could not fetch from Sheet. Verify deployment access is "Anyone".', true);
+          }
+        }
+      }
+
+      function renderKPIs() {
+        document.getElementById('kpiStock').textContent = products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+        document.getElementById('kpiLowStock').textContent = products.filter(p => Number(p.stock || 0) <= 5).length;
+        document.getElementById('kpiRevenue').textContent = formatINR(sales.reduce((sum, s) => sum + Number(s.revenue || 0), 0));
+        document.getElementById('kpiProfit').textContent = formatINR(sales.reduce((sum, s) => sum + Number(s.profit || 0), 0));
+      }
+
+      function renderInventory() {
+        const grid = document.getElementById('inventoryGrid');
+        const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const filtered = products.filter(p => p.name.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query));
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-10 bg-white rounded-2xl border border-rose-100 text-stone-500 text-sm">No products match your search.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const isLow = Number(p.stock || 0) <= 5;
+          const margin = Number(p.price || 0) - Number(p.cost || 0);
+          const imgs = getProductImages(p);
+          const safeImg = imgs[0] || FALLBACK_IMG;
+          return `
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm border border-rose-100 flex flex-col">
+              <div class="relative h-40 bg-rose-50 overflow-hidden">
+                <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isLow ? 'bg-amber-500 text-white' : 'bg-white/90 text-stone-700'}">
+                  ${isLow ? 'Low Stock: ' : 'In Stock: '}${p.stock}
+                </span>
+                <button type="button" data-action="edit-image" data-id="${escapeHtml(p.id)}" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-stone-700 text-xs font-semibold shadow-sm transition cursor-pointer">
+                  Images (${imgs.length})
+                </button>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-semibold text-rose-500 uppercase tracking-wider">${escapeHtml(p.sku)}${p.category ? ' &bull; ' + escapeHtml(p.category) : ''}</p>
+                  <h3 class="text-base font-bold text-stone-800 leading-snug mt-0.5">${escapeHtml(p.name)}</h3>
+                  <div class="mt-2 grid grid-cols-3 gap-2 text-xs bg-rose-50/70 rounded-xl p-2 text-center">
+                    <div><p class="text-stone-500">Cost</p><p class="font-bold text-stone-800">${formatINR(p.cost)}</p></div>
+                    <div><p class="text-stone-500">Price</p><p class="font-bold text-emerald-700">${formatINR(p.price)}</p></div>
+                    <div><p class="text-stone-500">Margin</p><p class="font-bold text-indigo-700">${formatINR(margin)}</p></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" data-action="restock" data-id="${escapeHtml(p.id)}" class="flex-1 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold transition cursor-pointer">+5 Restock</button>
+                  <button type="button" data-action="minus" data-id="${escapeHtml(p.id)}" class="flex-1 py-2 rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs font-bold transition cursor-pointer">-1 Adjust</button>
+                  <button type="button" data-action="edit-product" data-id="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition cursor-pointer">Edit</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function updateSaleSummary() {
+        let totalItems = 0;
+        let totalAmount = 0;
+        saleCart.forEach((entry, pid) => {
+          const p = products.find(item => item.id === pid);
+          if (!p) return;
+          totalItems += entry.qty;
+          totalAmount += entry.qty * entry.unitPrice;
+        });
+        const el = document.getElementById('saleSelectedSummary');
+        if (el) el.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} selected • ${formatINR(totalAmount)}`;
+      }
+
+      function renderSaleProductOptions() {
+        const picker = document.getElementById('saleProductPicker');
+        if (!picker) return;
+        const q = (document.getElementById('saleProductSearch')?.value || '').trim().toLowerCase();
+        const filtered = products.filter(p =>
+          Number(p.stock || 0) > 0 &&
+          (p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q))
+        );
+        if (!filtered.length) {
+          picker.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-stone-500 bg-white rounded-xl border border-rose-100">No matching products.</div>';
+          updateSaleSummary();
+          return;
+        }
+        picker.innerHTML = filtered.map(p => {
+          const selected = saleCart.has(p.id);
+          const cartEntry = saleCart.get(p.id) || { qty: 1, unitPrice: p.price };
+          const thumb = getProductImages(p)[0] || FALLBACK_IMG;
+          const outOfStock = Number(p.stock || 0) <= 0;
+          return `
+            <div data-sale-card="${escapeHtml(p.id)}" class="rounded-xl border p-2 transition flex flex-col gap-2 ${selected ? 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-300' : 'border-rose-100 bg-white'} ${outOfStock ? 'opacity-50' : ''}">
+              <button type="button" data-toggle-sale="${escapeHtml(p.id)}" ${outOfStock ? 'disabled' : ''} class="relative h-24 w-full rounded-lg overflow-hidden bg-rose-50 text-left cursor-pointer">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="w-full h-full object-cover" />
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-bold">${p.stock} left</span>
+                ${selected ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Selected</span>' : ''}
+              </button>
+              <div>
+                <p class="text-xs font-bold text-stone-800 leading-tight truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[10px] text-rose-500 font-semibold">${escapeHtml(p.sku)}</p>
+              </div>
+              ${selected ? `
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <label class="flex flex-col">
+                    <span class="text-stone-500 text-[10px]">Qty</span>
+                    <input type="number" min="1" max="${p.stock}" value="${cartEntry.qty}" data-cart-qty="${escapeHtml(p.id)}"
+                           class="w-full px-1.5 py-1 rounded border border-rose-200 bg-white text-xs font-semibold" />
+                  </label>
+                  <label class="flex flex-col">
+                    <span class="text-stone-500 text-[10px]">Price (₹)</span>
+                    <input type="number" min="1" value="${cartEntry.unitPrice}" data-cart-price="${escapeHtml(p.id)}"
+                           class="w-full px-1.5 py-1 rounded border border-rose-200 bg-white text-xs font-semibold" />
+                  </label>
+                </div>
+              ` : `<p class="text-xs font-bold text-emerald-700">${formatINR(p.price)}</p>`}
+            </div>`;
+        }).join('');
+        updateSaleSummary();
+      }
+
+      function renderSales() {
+        const tbody = document.getElementById('salesTableBody');
+        document.getElementById('ordersCountBadge').textContent = `${sales.length} ${sales.length === 1 ? 'Order' : 'Orders'}`;
+        if (!sales.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-stone-500 text-sm">No records</td></tr>';
+          return;
+        }
+        tbody.innerHTML = sales.map(s => `
+          <tr class="hover:bg-rose-50/40">
+            <td class="py-3 px-4 text-stone-600 whitespace-nowrap">${escapeHtml(s.date)}</td>
+            <td class="py-3 px-4 font-semibold text-stone-800">${escapeHtml(s.customer)}</td>
+            <td class="py-3 px-4 text-stone-700">${escapeHtml(s.productName)}</td>
+            <td class="py-3 px-4 text-stone-700">${Number(s.qty || 0)}</td>
+            <td class="py-3 px-4 font-semibold text-emerald-700">${formatINR(s.revenue)}</td>
+            <td class="py-3 px-4 font-semibold text-indigo-700">${formatINR(s.profit)}</td>
+            <td class="py-3 px-4 text-stone-600">${escapeHtml(s.channel || '')}</td>
+          </tr>`).join('');
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderInventory();
+        renderSaleProductOptions();
+        renderSales();
+        refreshAutoSkuField();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-stone-700 hover:bg-rose-50 border border-rose-100 transition cursor-pointer';
+          });
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-rose-500 text-white shadow-sm transition cursor-pointer';
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
+          });
+          if (target === 'history' && sheetUrl) {
+            pullFromSheet({ silent: true });
+          }
+        });
+      });
+
+      function renderGalleryGrid(containerId, list, onRemove, onSetPrimary) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = '<div class="col-span-3 flex items-center justify-center text-xs text-stone-400 py-6">No images added yet</div>';
+          return;
+        }
+        box.innerHTML = list.map((img, idx) => `
+          <div class="relative h-20 rounded-lg overflow-hidden border ${idx === 0 ? 'border-rose-500 ring-2 ring-rose-200' : 'border-rose-100'} bg-rose-50">
+            <img src="${escapeHtml(img)}" alt="Photo ${idx + 1}" class="w-full h-full object-cover" />
+            ${idx === 0 ? '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">Main</span>' :
+              (onSetPrimary ? `<button type="button" data-primary-idx="${idx}" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/90 text-stone-700 text-[9px] font-bold cursor-pointer">Set Main</button>` : '')}
+            <button type="button" data-remove-idx="${idx}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-xs font-bold leading-none cursor-pointer">&times;</button>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-remove-idx]').forEach(btn => {
+          btn.addEventListener('click', () => onRemove(parseInt(btn.getAttribute('data-remove-idx'), 10)));
+        });
+        if (onSetPrimary) {
+          box.querySelectorAll('[data-primary-idx]').forEach(btn => {
+            btn.addEventListener('click', () => onSetPrimary(parseInt(btn.getAttribute('data-primary-idx'), 10)));
+          });
+        }
+      }
+
+      function redrawEditGallery() {
+        renderGalleryGrid(
+          'editImageGallery',
+          draftEditImages,
+          (idx) => { draftEditImages.splice(idx, 1); redrawEditGallery(); },
+          (idx) => { const [picked] = draftEditImages.splice(idx, 1); draftEditImages.unshift(picked); redrawEditGallery(); }
+        );
+      }
+
+      function openEditImageModal(item) {
+        draftEditImages = [...getProductImages(item)];
+        document.getElementById('editImageProductId').value = item.id;
+        document.getElementById('editImageProductName').textContent = `${item.name} (${item.sku})`;
+        document.getElementById('editImageUrlInput').value = '';
+        document.getElementById('editImageFileInput').value = '';
+        redrawEditGallery();
+        document.getElementById('editImageModal').classList.remove('hidden');
+      }
+
+      function closeEditImageModal() {
+        document.getElementById('editImageModal').classList.add('hidden');
+      }
+
+      function openEditProductModal(item) {
+        document.getElementById('editProductId').value = item.id;
+        document.getElementById('editProductSkuLabel').textContent = `SKU: ${item.sku}`;
+        document.getElementById('editProductName').value = item.name;
+        document.getElementById('editProductCategory').value = item.category || '';
+        document.getElementById('editProductCost').value = item.cost;
+        document.getElementById('editProductPrice').value = item.price;
+        document.getElementById('editProductModal').classList.remove('hidden');
+      }
+
+      function closeEditProductModal() {
+        document.getElementById('editProductModal').classList.add('hidden');
+      }
+
+      document.getElementById('inventoryGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const item = products.find(p => p.id === btn.getAttribute('data-id'));
+        if (!item) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'edit-image') return openEditImageModal(item);
+        if (action === 'edit-product') return openEditProductModal(item);
+        if (action === 'restock') {
+          item.stock += 5;
+          saveState(); renderAll();
+          showToast(`Restocked +5 units of ${item.name}${sheetUrl ? ' (syncing...)' : ''}`);
+          syncToSheet({ action: 'adjustStock', sku: item.sku, name: item.name, delta: 5 });
+        } else if (action === 'minus' && item.stock > 0) {
+          item.stock -= 1;
+          saveState(); renderAll();
+          showToast(`Adjusted stock for ${item.name}${sheetUrl ? ' (syncing...)' : ''}`);
+          syncToSheet({ action: 'adjustStock', sku: item.sku, name: item.name, delta: -1 });
+        }
+      });
+
+      document.getElementById('closeImageModalBtn').addEventListener('click', closeEditImageModal);
+      document.getElementById('cancelImageModalBtn').addEventListener('click', closeEditImageModal);
+
+      document.getElementById('addImageUrlBtn').addEventListener('click', () => {
+        const raw = document.getElementById('editImageUrlInput').value.trim();
+        const norm = normalizeDriveImageUrl(raw);
+        if (!norm) return showToast('Enter a valid image or Google Drive URL.', true);
+        if (!draftEditImages.includes(norm)) draftEditImages.push(norm);
+        document.getElementById('editImageUrlInput').value = '';
+        redrawEditGallery();
+      });
+
+      document.getElementById('editImageFileInput').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            draftEditImages.push(ev.target.result);
+            redrawEditGallery();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById('editImageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const item = products.find(p => p.id === document.getElementById('editImageProductId').value);
+        if (!item) return;
+        const urlVal = document.getElementById('editImageUrlInput').value.trim();
+        const normUrl = normalizeDriveImageUrl(urlVal);
+        if (normUrl && !draftEditImages.includes(normUrl)) draftEditImages.push(normUrl);
+
+        const finalList = draftEditImages.length ? draftEditImages : [FALLBACK_IMG];
+        item.images = finalList;
+        item.image = finalList[0];
+        saveState(); renderInventory(); closeEditImageModal();
+
+        const uploadedImages = finalList.filter(img => img.startsWith('data:image/'));
+        if (sheetUrl && uploadedImages.length) {
+          for (let i = 0; i < uploadedImages.length; i++) {
+            await syncToSheet({ action: 'uploadImageToDrive', sku: item.sku, name: item.name, imageDataUrl: uploadedImages[i] });
+          }
+          showToast(`Uploaded ${uploadedImages.length} image(s) to Google Drive for ${item.name}!`);
+        } else if (sheetUrl && isHttpUrl(finalList[0])) {
+          const ok = await syncToSheet({ action: 'updateImage', sku: item.sku, name: item.name, image: finalList[0] });
+          if (ok) showToast(`Gallery saved & synced for ${item.name}!`);
+        } else {
+          showToast(`Updated ${finalList.length} image(s) for ${item.name}!`);
+        }
+      });
+
+      document.getElementById('closeProductModalBtn').addEventListener('click', closeEditProductModal);
+      document.getElementById('cancelProductModalBtn').addEventListener('click', closeEditProductModal);
+      document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const item = products.find(p => p.id === document.getElementById('editProductId').value);
+        if (!item) return;
+        item.name = document.getElementById('editProductName').value.trim();
+        item.category = document.getElementById('editProductCategory').value.trim() || 'General';
+        item.cost = parseFloat(document.getElementById('editProductCost').value) || 0;
+        item.price = parseFloat(document.getElementById('editProductPrice').value) || 0;
+        saveState(); renderAll(); closeEditProductModal();
+        if (sheetUrl) {
+          const ok = await syncToSheet({ action: 'upsertProduct', product: item, setOpeningStock: false });
+          if (ok) showToast(`Updated "${item.name}" in app & Google Sheet!`);
+        } else {
+          showToast(`Updated "${item.name}"!`);
+        }
+      });
+
+      const sheetModal = document.getElementById('sheetModal');
+      document.getElementById('openSheetModalBtn').addEventListener('click', () => {
+        document.getElementById('sheetUrlInput').value = sheetUrl;
+        document.getElementById('autoPullToggle').checked = Boolean(window.__autoPullOnStartup);
+        updateSheetStatusUI();
+        sheetModal.classList.remove('hidden');
+      });
+      document.getElementById('closeSheetModalBtn').addEventListener('click', () => sheetModal.classList.add('hidden'));
+      document.getElementById('saveSheetUrlBtn').addEventListener('click', async () => {
+        const candidate = document.getElementById('sheetUrlInput').value.trim();
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(candidate)) {
+          return showToast('Please paste a valid Google Apps Script /exec URL.', true);
+        }
+        try {
+          showToast('Testing connection to Google Sheet...');
+          const sep = candidate.includes('?') ? '&' : '?';
+          const res = await fetch(`${candidate}${sep}action=ping&_ts=${Date.now()}`, { cache: 'no-store', redirect: 'follow' });
+          const data = await res.json();
+          if (data && data.ok) {
+            sheetUrl = candidate;
+            window.__autoPullOnStartup = Boolean(document.getElementById('autoPullToggle').checked);
+            localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl);
+            localStorage.setItem(STORAGE_KEYS.autoPull, String(window.__autoPullOnStartup));
+            updateSheetStatusUI();
+            showToast(data.message || 'Connected to Google Sheet!');
+          } else {
+            showToast('Connection failed: ' + (data && data.error ? data.error : 'Check script.'), true);
+          }
+        } catch (err) {
+          showToast('Could not connect. Verify access is set to "Anyone".', true);
+        }
+      });
+      document.getElementById('pullSheetBtn').addEventListener('click', () => pullFromSheet({ silent: false }));
+      document.getElementById('pushSheetBtn').addEventListener('click', async () => {
+        if (!sheetUrl) return showToast('Connect your Google Sheet URL first.', true);
+        showToast('Pushing local products to Google Sheet...');
+        const ok = await syncToSheet({ action: 'bulkSyncProducts', products });
+        if (ok) showToast(`Synced ${products.length} products to Master Inventory!`);
+      });
+      document.getElementById('disconnectSheetBtn').addEventListener('click', () => {
+        sheetUrl = '';
+        localStorage.removeItem(STORAGE_KEYS.sheetUrl);
+        document.getElementById('sheetUrlInput').value = '';
+        updateSheetStatusUI();
+        showToast('Disconnected Google Sheet.');
+      });
+
+      document.getElementById('searchInput').addEventListener('input', renderInventory);
+      document.getElementById('saleProductSearch').addEventListener('input', renderSaleProductOptions);
+
+      document.getElementById('saleProductPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-toggle-sale]');
+        if (!btn) return;
+        const pid = btn.getAttribute('data-toggle-sale');
+        const product = products.find(p => p.id === pid);
+        if (!product || product.stock <= 0) return;
+        if (saleCart.has(pid)) {
+          saleCart.delete(pid);
+        } else {
+          saleCart.set(pid, { qty: 1, unitPrice: Number(product.price || 0) });
+        }
+        renderSaleProductOptions();
+      });
+
+      document.getElementById('saleProductPicker').addEventListener('input', (e) => {
+        const qtyInput = e.target.closest('input[data-cart-qty]');
+        if (qtyInput) {
+          const pid = qtyInput.getAttribute('data-cart-qty');
+          const product = products.find(p => p.id === pid);
+          const entry = saleCart.get(pid);
+          if (product && entry) {
+            entry.qty = Math.max(1, Math.min(product.stock, parseInt(qtyInput.value, 10) || 1));
+            updateSaleSummary();
+          }
+          return;
+        }
+        const priceInput = e.target.closest('input[data-cart-price]');
+        if (priceInput) {
+          const pid = priceInput.getAttribute('data-cart-price');
+          const entry = saleCart.get(pid);
+          if (entry) {
+            entry.unitPrice = Math.max(1, parseFloat(priceInput.value) || 0);
+            updateSaleSummary();
+          }
+        }
+      });
+
+      document.getElementById('saleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const customer = document.getElementById('saleCustomer').value.trim();
+        const channel = document.getElementById('saleChannel').value;
+        if (!saleCart.size) return showToast('Select at least one product photo to log an order.', true);
+
+        const loggedOrders = [];
+        for (const [pid, entry] of saleCart.entries()) {
+          const product = products.find(p => p.id === pid);
+          if (!product) continue;
+          if (entry.qty > product.stock) {
+            return showToast(`Only ${product.stock} unit(s) left for ${product.name}.`, true);
+          }
+        }
+
+        const dateStr = new Date().toLocaleDateString('en-IN');
+        let idx = 0;
+        for (const [pid, entry] of saleCart.entries()) {
+          const product = products.find(p => p.id === pid);
+          if (!product) continue;
+          product.stock -= entry.qty;
+          const newSale = {
+            id: 's_' + Date.now() + '_' + (idx++),
+            date: dateStr,
+            customer,
+            sku: product.sku,
+            productName: product.name,
+            unitPrice: entry.unitPrice,
+            qty: entry.qty,
+            revenue: entry.qty * entry.unitPrice,
+            profit: entry.qty * (entry.unitPrice - product.cost),
+            channel
+          };
+          sales.unshift(newSale);
+          loggedOrders.push(newSale);
+        }
+
+        saleCart.clear();
+        saveState(); renderAll(); e.target.reset();
+
+        if (sheetUrl) {
+          Promise.all(loggedOrders.map(order => syncToSheet({ action: 'logSale', sale: order }))).then(results => {
+            const allOk = results.every(Boolean);
+            showToast(
+              allOk ? `Logged ${loggedOrders.length} item(s) & synced for ${customer}!` : `Logged ${loggedOrders.length} item(s); check Sheet sync.`,
+              !allOk
+            );
+          });
+        } else {
+          showToast(`Logged ${loggedOrders.length} item(s) for ${customer}!`);
+        }
+      });
+
+      function redrawNewProdGallery() {
+        renderGalleryGrid(
+          'prodImageGallery',
+          draftNewProductImages,
+          (idx) => { draftNewProductImages.splice(idx, 1); redrawNewProdGallery(); },
+          (idx) => { const [picked] = draftNewProductImages.splice(idx, 1); draftNewProductImages.unshift(picked); redrawNewProdGallery(); }
+        );
+      }
+      redrawNewProdGallery();
+
+      document.getElementById('addProdUrlBtn').addEventListener('click', () => {
+        const raw = document.getElementById('prodImage').value.trim();
+        const norm = normalizeDriveImageUrl(raw);
+        if (!norm) return showToast('Enter a valid image or Google Drive URL.', true);
+        if (!draftNewProductImages.includes(norm)) draftNewProductImages.push(norm);
+        document.getElementById('prodImage').value = '';
+        redrawNewProdGallery();
+      });
+
+      document.getElementById('prodImageFile').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            draftNewProductImages.push(ev.target.result);
+            redrawNewProdGallery();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const urlVal = document.getElementById('prodImage').value.trim();
+        const normUrl = normalizeDriveImageUrl(urlVal);
+        if (normUrl && !draftNewProductImages.includes(normUrl)) draftNewProductImages.push(normUrl);
+
+        const gallery = draftNewProductImages.length ? [...draftNewProductImages] : [FALLBACK_IMG];
+        const uploadedImages = gallery.filter(img => img.startsWith('data:image/'));
+        const autoSku = computeNextSku();
+
+        const newProduct = {
+          id: 'p_' + Date.now(),
+          sku: autoSku,
+          name: document.getElementById('prodName').value.trim(),
+          category: document.getElementById('prodCategory').value.trim() || 'General',
+          cost: parseFloat(document.getElementById('prodCost').value) || 0,
+          price: parseFloat(document.getElementById('prodPrice').value) || 0,
+          stock: parseInt(document.getElementById('prodStock').value, 10) || 0,
+          images: gallery,
+          image: gallery[0]
+        };
+        products.unshift(newProduct);
+        saveState(); renderAll(); e.target.reset();
+        draftNewProductImages = [];
+        redrawNewProdGallery();
+
+        if (sheetUrl) {
+          const productPayload = uploadedImages.length ? { ...newProduct, image: FALLBACK_IMG } : newProduct;
+          const ok = await syncToSheet({ action: 'upsertProduct', product: productPayload, setOpeningStock: true });
+          if (uploadedImages.length) {
+            let allUploaded = true;
+            for (let i = 0; i < uploadedImages.length; i++) {
+              const upOk = await syncToSheet({
+                action: 'uploadImageToDrive',
+                sku: newProduct.sku,
+                name: newProduct.name,
+                imageDataUrl: uploadedImages[i]
+              });
+              if (!upOk) allUploaded = false;
+            }
+            if (ok && allUploaded) {
+              showToast(`Added "${newProduct.name}" (${autoSku}) & uploaded ${uploadedImages.length} image(s)!`);
+            } else if (ok) {
+              showToast(`Added "${newProduct.name}" to Sheet; check Drive upload permissions.`, true);
+            }
+          } else if (ok) {
+            showToast(`Added "${newProduct.name}" (${autoSku}) & synced to Sheet!`);
+          }
+        } else {
+          showToast(`Added "${newProduct.name}" (${autoSku}) to inventory!`);
+        }
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        products = [...DEFAULT_PRODUCTS];
+        sales = [];
+        saveState(); renderAll();
+        showToast('Sample inventory data restored.');
+      });
+
+      async function initStartup() {
+        loadState();
+        updateSheetStatusUI();
+        renderAll();
+
+        if (!sheetUrl) return;
+
+        try {
+          const res = await fetch(buildSheetUrl('ping'), { cache: 'no-store', redirect: 'follow' });
+          const raw = await res.text();
+          let ping = null;
+          try { ping = JSON.parse(raw); } catch (_) { ping = null; }
+
+          if (ping && ping.ok) {
+            updateSheetStatusUI();
+            await pullFromSheet({ silent: false });
+          } else {
+            document.getElementById('sheetStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+            document.getElementById('sheetStatusLabel').textContent = 'Reconnect Sheet';
+            showToast('Saved Sheet URL needs re-authorization or re-deploy.', true);
+          }
+        } catch (_) {
+          document.getElementById('sheetStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+          document.getElementById('sheetStatusLabel').textContent = 'Offline / Check Sheet';
+        }
+      }
+
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && sheetUrl && Date.now() - lastPullAt > 4000) {
+          pullFromSheet({ silent: true });
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && sheetUrl) {
+          pullFromSheet({ silent: true });
+        }
+      });
+
+      initStartup();
+    })();
+  </script>
+</body>
+</html>
